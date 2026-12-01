@@ -146,6 +146,21 @@ Flags:
 
 ---
 
+## Runnable Examples
+
+End-to-end runnable scripts and sample outputs are available in [`examples/`](examples/):
+
+- [`examples/demo.sh`](examples/demo.sh) — Bash demo script (initializes a sample tenant, runs an audit, and generates an offboarding checklist in a temporary directory)
+- [`examples/demo.ps1`](examples/demo.ps1) — Windows PowerShell equivalent
+- [`examples/sample-audit.md`](examples/sample-audit.md) — Real generated Markdown tenant hygiene & shadow-admin audit report
+- [`examples/sample-offboard.md`](examples/sample-offboard.md) — Real generated Markdown offboarding blast-radius checklist
+
+```bash
+./examples/demo.sh
+```
+
+---
+
 ## Running Tests
 
 ```bash
