@@ -1,8 +1,17 @@
 # `iam-blast` — IAM & Tenant Blast-Radius Graph Explorer
 
+[![CI](https://github.com/Kaathihan/iam-blast/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaathihan/iam-blast/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Kaathihan/iam-blast/actions/workflows/codeql.yml/badge.svg)](https://github.com/Kaathihan/iam-blast/actions/workflows/codeql.yml)
+
 `iam-blast` is a zero-dependency, open-source Python CLI tool built for Managed Service Providers (MSPs) to model, audit, and untangle identity & permission blast radius across **Entra ID / Microsoft 365** and **Active Directory** exports.
 
 It builds an in-memory directed identity graph backed by an optional **SQLite** cache (`sqlite3`) to uncover shadow admin paths, generate prioritized user offboarding checklists, and flag tenant hygiene risks.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img alt="iam-blast terminal preview" src="assets/hero-light.svg" width="880">
+</picture>
 
 ---
 
@@ -115,6 +124,25 @@ Flags:
 - App secrets & certificates expiring within 30 days or already expired
 - Stale (>90 days) and privileged guest accounts
 - Indirect shadow admin escalation paths
+
+---
+
+## Field Use Cases
+
+### 1. Uncovering Indirect Shadow-Admin Paths from Guest Accounts
+- **Scenario:** During a quarterly tenant security review, SecOps needs to verify whether external B2B guest accounts can reach `Global Administrator` through nested security groups or app ownership.
+- **Command:** `iam-blast path --input tenant.json --from "guest.vendor@partner-it.example#EXT#@contoso-msp.com" --to "Global Administrator"`
+- **Outcome:** Traverses the in-memory identity graph and prints the exact hop-by-hop escalation chain (`MEMBER_OF` -> `HAS_ROLE` -> `CAN_ESCALATE_TO`) so the nested group can be remediated.
+
+### 2. High-Urgency Employee Offboarding Blast-Radius Checklist
+- **Scenario:** A senior systems engineer with app registrations, SharePoint admin rights, and delegated OAuth grants is leaving immediately, and the helpdesk needs a prioritized execution order.
+- **Command:** `iam-blast offboard --input tenant.json --user "bob.ops@contoso-msp.com" --md offboard.md`
+- **Outcome:** Produces a P0–P3 Markdown checklist (`offboard.md`) with copy-pasteable Microsoft Graph PowerShell commands, prioritizing session revocation and owned app secret rotation first.
+
+### 3. Multi-Tenant Hygiene & Expiring App Credential Audit
+- **Scenario:** An MSP onboarding a new client tenant wants an offline baseline of over-privileged Graph API permissions and expiring application secrets.
+- **Command:** `iam-blast audit --input tenant.json --md audit.md --json audit.json`
+- **Outcome:** Flags dangerous scopes like `RoleManagement.ReadWrite.Directory`, secrets expiring within 30 days, stale guest accounts (>90 days), and indirect escalation paths.
 
 ---
 
